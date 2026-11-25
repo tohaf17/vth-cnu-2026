@@ -13,10 +13,12 @@ import io.micronaut.http.annotation.Post;
 import io.micronaut.http.exceptions.HttpStatusException;
 import io.micronaut.scheduling.TaskExecutors;
 import io.micronaut.scheduling.annotation.ExecuteOn;
-import io.micronaut.serde.annotation.Serdeable;
 import jakarta.inject.Inject;
 import ua.cdu.edu.fotius.fspm.valorant.analytics.application.MatchApplicationService;
 import ua.cdu.edu.fotius.fspm.valorant.analytics.domain.model.MatchHistoryItem;
+import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.rest.dto.MatchHistoryItemDto;
+import ua.cdu.edu.fspm.valorant.analytics.infrastructure.rest.dto.MatchSubmissionRequest;
+import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.rest.dto.MatchSubmissionResponse;
 
 @Controller("/api/v1/matches")
 public class MatchController {
@@ -26,32 +28,6 @@ public class MatchController {
     public MatchController(MatchApplicationService matchService) {
         this.matchService = matchService;
     }
-
-    @Serdeable
-    public record MatchSubmissionRequest(
-        String rosterId,
-        String playerId,
-        String mapName,
-        boolean isWin,
-        int roundMargin,
-        int kills,
-        int deaths,
-        int assists,
-        int combatScore,
-        boolean isAfk
-    ) {}
-
-    @Serdeable
-    public record MatchSubmissionResponse(String matchId, int deltaRR, String tierStatus) {}
-
-    @Serdeable
-    public record MatchHistoryItemDto(
-        String matchId,
-        String mapName,
-        String result,
-        int deltaRR,
-        String tierStatus
-    ) {}
 
     @ExecuteOn(TaskExecutors.BLOCKING)
     @Post("/submit")

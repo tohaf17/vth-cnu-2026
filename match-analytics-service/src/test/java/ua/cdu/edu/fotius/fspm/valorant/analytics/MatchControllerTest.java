@@ -3,6 +3,9 @@ package ua.cdu.edu.fotius.fspm.valorant.analytics;
 import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.client.RankCalculatorClient;
 import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.client.RosterServiceClient;
 import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.rest.MatchController;
+import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.rest.dto.MatchHistoryItemDto;
+import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.rest.dto.MatchSubmissionRequest;
+import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.rest.dto.MatchSubmissionResponse;
 import io.micronaut.http.HttpRequest;
 import io.micronaut.http.HttpStatus;
 import io.micronaut.http.client.HttpClient;
@@ -48,11 +51,11 @@ class MatchControllerTest {
         Mockito.when(rosterServiceClient.getRoster(anyString(), anyString()))
                 .thenReturn(new RosterServiceClient.RosterResponse("r-101", "p-001", "Ascent", "LOCKED", null, null));
 
-        var reqPayload = new MatchController.MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
+        var reqPayload = new MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
                 false);
         var req = HttpRequest.POST("/api/v1/matches/submit", reqPayload)
             .header("Authorization", "Bearer jwt-token-for-ProGamer#EUW");
-        var res = client.toBlocking().exchange(req, MatchController.MatchSubmissionResponse.class);
+        var res = client.toBlocking().exchange(req, MatchSubmissionResponse.class);
 
         assertEquals(HttpStatus.OK, res.getStatus());
         assertNotNull(res.body());
@@ -66,12 +69,12 @@ class MatchControllerTest {
         Mockito.when(rosterServiceClient.getRoster(anyString(), anyString()))
                 .thenReturn(new RosterServiceClient.RosterResponse("r-101", "p-001", "Ascent", "DRAFT", null, null));
 
-        var reqPayload = new MatchController.MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
+        var reqPayload = new MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
                 false);
         var req = HttpRequest.POST("/api/v1/matches/submit", reqPayload)
             .header("Authorization", "Bearer jwt-token-for-ProGamer#EUW");
         var ex = assertThrows(HttpClientResponseException.class,
-                () -> client.toBlocking().exchange(req, MatchController.MatchSubmissionResponse.class));
+                () -> client.toBlocking().exchange(req, MatchSubmissionResponse.class));
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
     }
 
@@ -81,12 +84,12 @@ class MatchControllerTest {
         Mockito.when(rosterServiceClient.getRoster(anyString(), anyString()))
                 .thenReturn(new RosterServiceClient.RosterResponse("r-101", "p-001", "Ascent", "ARCHIVED", null, null));
 
-        var reqPayload = new MatchController.MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
+        var reqPayload = new MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
                 false);
         var req = HttpRequest.POST("/api/v1/matches/submit", reqPayload)
             .header("Authorization", "Bearer jwt-token-for-ProGamer#EUW");
         var ex = assertThrows(HttpClientResponseException.class,
-                () -> client.toBlocking().exchange(req, MatchController.MatchSubmissionResponse.class));
+                () -> client.toBlocking().exchange(req, MatchSubmissionResponse.class));
         assertEquals(HttpStatus.CONFLICT, ex.getStatus());
     }
 
@@ -101,12 +104,12 @@ class MatchControllerTest {
                 io.micronaut.http.HttpResponse.status(HttpStatus.CONFLICT)))
                 .when(rosterServiceClient).archiveRoster(anyString(), anyString());
 
-        var reqPayload = new MatchController.MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
+        var reqPayload = new MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
                 false);
         var req = HttpRequest.POST("/api/v1/matches/submit", reqPayload)
             .header("Authorization", "Bearer jwt-token-for-ProGamer#EUW");
         var ex = assertThrows(HttpClientResponseException.class,
-                () -> client.toBlocking().exchange(req, MatchController.MatchSubmissionResponse.class));
+                () -> client.toBlocking().exchange(req, MatchSubmissionResponse.class));
         assertEquals(HttpStatus.CONFLICT, ex.getStatus());
     }
 
@@ -121,12 +124,12 @@ class MatchControllerTest {
                 io.micronaut.http.HttpResponse.status(HttpStatus.INTERNAL_SERVER_ERROR)))
                 .when(rosterServiceClient).archiveRoster(anyString(), anyString());
 
-        var reqPayload = new MatchController.MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
+        var reqPayload = new MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
                 false);
         var req = HttpRequest.POST("/api/v1/matches/submit", reqPayload)
             .header("Authorization", "Bearer jwt-token-for-ProGamer#EUW");
         var ex = assertThrows(HttpClientResponseException.class,
-                () -> client.toBlocking().exchange(req, MatchController.MatchSubmissionResponse.class));
+                () -> client.toBlocking().exchange(req, MatchSubmissionResponse.class));
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
     }
 
@@ -136,12 +139,12 @@ class MatchControllerTest {
         Mockito.when(rosterServiceClient.getRoster(anyString(), anyString()))
                 .thenThrow(new RuntimeException("Roster service unavailable"));
 
-        var reqPayload = new MatchController.MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
+        var reqPayload = new MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
                 false);
         var req = HttpRequest.POST("/api/v1/matches/submit", reqPayload)
             .header("Authorization", "Bearer jwt-token-for-ProGamer#EUW");
         var ex = assertThrows(HttpClientResponseException.class,
-                () -> client.toBlocking().exchange(req, MatchController.MatchSubmissionResponse.class));
+                () -> client.toBlocking().exchange(req, MatchSubmissionResponse.class));
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
     }
 
@@ -153,11 +156,11 @@ class MatchControllerTest {
         Mockito.when(rosterServiceClient.getRoster(anyString(), anyString()))
                 .thenReturn(new RosterServiceClient.RosterResponse("r-101", "p-001", "Ascent", "LOCKED", null, null));
 
-        var reqPayload = new MatchController.MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
+        var reqPayload = new MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
                 false);
         var req = HttpRequest.POST("/api/v1/matches/submit", reqPayload)
             .header("Authorization", "Bearer jwt-token-for-ProGamer#EUW");
-        var res = client.toBlocking().exchange(req, MatchController.MatchSubmissionResponse.class);
+        var res = client.toBlocking().exchange(req, MatchSubmissionResponse.class);
 
         assertEquals(HttpStatus.OK, res.getStatus());
         assertNotNull(res.body());
@@ -173,11 +176,11 @@ class MatchControllerTest {
         Mockito.when(rosterServiceClient.getRoster(anyString(), anyString()))
                 .thenReturn(new RosterServiceClient.RosterResponse("r-101", "p-001", "Ascent", "LOCKED", null, null));
 
-        var reqPayload = new MatchController.MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
+        var reqPayload = new MatchSubmissionRequest("r-101", "p-001", "Ascent", true, 5, 22, 12, 5, 310,
                 false);
         var req = HttpRequest.POST("/api/v1/matches/submit", reqPayload);
         var ex = assertThrows(HttpClientResponseException.class,
-                () -> client.toBlocking().exchange(req, MatchController.MatchSubmissionResponse.class));
+                () -> client.toBlocking().exchange(req, MatchSubmissionResponse.class));
         assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatus());
     }
 
@@ -185,7 +188,7 @@ class MatchControllerTest {
     @DisplayName("GIVEN match history WHEN requested THEN returns list of past matches")
     void testMatchHistoryReturnsList() {
         var req = HttpRequest.GET("/api/v1/matches/history/p-001");
-        var res = client.toBlocking().exchange(req, MatchController.MatchHistoryItemDto[].class);
+        var res = client.toBlocking().exchange(req, MatchHistoryItemDto[].class);
 
         assertEquals(HttpStatus.OK, res.getStatus());
         assertNotNull(res.body());
