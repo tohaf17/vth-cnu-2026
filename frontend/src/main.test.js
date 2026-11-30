@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { renderRosterUI, isValidMatchResult, resolveHalUrl } from './main.js';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { renderRosterUI, isValidMatchResult, resolveHalUrl, transferCaptain } from './main.js';
 
 describe('HATEOAS UI Contract Tests (ua.cdu.edu.fotius.fspm.valorant)', () => {
     beforeEach(() => {
@@ -9,7 +9,9 @@ describe('HATEOAS UI Contract Tests (ua.cdu.edu.fotius.fspm.valorant)', () => {
             <div id="roster-header"></div>
             <div id="agents-grid"></div>
             <div id="hateoas-actions"></div>
+            <div id="match-result-card"></div>
         `;
+        localStorage.clear();
     });
 
     it('GIVEN Roster response WITH _links.lock_in THEN renders Lock In button in DOM', () => {
@@ -89,6 +91,72 @@ describe('HATEOAS UI Contract Tests (ua.cdu.edu.fotius.fspm.valorant)', () => {
         };
         expect(() => renderRosterUI(malformedRoster)).not.toThrow();
         expect(document.getElementById('agents-grid').innerHTML).toContain('SLOT #1 EMPTY');
+    });
+
+    it('GIVEN transfer_captain link THEN renders transfer action for another roster member', () => {
+        const mockRoster = {
+            id: 'r-101', captainId: 'p-001', mapName: 'Ascent', status: 'DRAFT',
+            members: [
+                { slot: 1, playerId: 'p-001', playerTag: 'Captain#001', agentKey: 'Jett', roleType: 'CAPTAIN' },
+                { slot: 2, playerId: 'p-002', playerTag: 'Player#002', agentKey: 'Sova', roleType: 'PLAYER' }
+            ],
+            _links: { transfer_captain: { href: '/api/v1/rosters/r-101/captain', method: 'PUT' } }
+        };
+
+        renderRosterUI(mockRoster);
+
+        expect(document.querySelector('[data-transfer-captain="p-002"]')).not.toBeNull();
+        expect(document.querySelector('[data-transfer-captain="p-001"]')).toBeNull();
+    });
+});
+
+describe('Captain transfer client flow', () => {
+    const roster = {
+        id: 'r-101', captainId: 'p-001', mapName: 'Ascent', status: 'DRAFT', members: [],
+        _links: { transfer_captain: { href: '/api/v1/rosters/r-101/captain', method: 'PUT' } }
+    };
+
+    beforeEach(() => {
+        document.body.innerHTML = `
+            <div id="auth-box"></div><div id="roster-header"></div>
+            <div id="agents-grid"></div><div id="hateoas-actions"></div>
+            <div id="match-result-card"></div>
+        `;
+        localStorage.setItem('jwt_token', 'test-token');
+        localStorage.setItem('user_id', 'p-001');
+        vi.stubGlobal('fetch', vi.fn());
+    });
+
+    it('GIVEN API returns 200 THEN sends newCaptainId and re-fetches roster', async () => {
+        fetch
+            .mockResolvedValueOnce(new Response(null, { status: 200 }))
+            .mockResolvedValueOnce(new Response(JSON.stringify({ ...roster, captainId: 'p-002' }), {
+                status: 200, headers: { 'Content-Type': 'application/json' }
+            }));
+        renderRosterUI(roster);
+
+        await transferCaptain('p-002');
+
+        expect(fetch).toHaveBeenNthCalledWith(1, expect.stringContaining('/api/v1/rosters/r-101/captain'), expect.objectContaining({
+            method: 'PUT',
+            body: JSON.stringify({ newCaptainId: 'p-002' })
+        }));
+        expect(fetch).toHaveBeenNthCalledWith(2, expect.stringContaining('/api/v1/rosters/r-101'), expect.objectContaining({
+            headers: expect.objectContaining({ 'X-Player-Id': 'p-001' })
+        }));
+    });
+
+    it.each([400, 403, 409])('GIVEN API returns %s THEN renders an error and does not re-fetch', async (status) => {
+        fetch.mockResolvedValueOnce(new Response(JSON.stringify({ message: `error-${status}` }), {
+            status, headers: { 'Content-Type': 'application/json' }
+        }));
+        renderRosterUI(roster);
+
+        await transferCaptain('p-002');
+
+        expect(document.getElementById('transfer-captain-error').textContent).toContain(`(${status})`);
+        expect(document.getElementById('transfer-captain-error').textContent).toContain(`error-${status}`);
+        expect(fetch).toHaveBeenCalledTimes(1);
     });
 });
 
