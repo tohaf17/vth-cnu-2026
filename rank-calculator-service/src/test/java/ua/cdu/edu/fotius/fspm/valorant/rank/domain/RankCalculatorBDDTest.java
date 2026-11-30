@@ -24,6 +24,16 @@ class RankCalculatorBDDTest {
     @Client("/")
     HttpClient client;
 
+    @Test
+    @DisplayName("WHEN health is requested THEN stateless service reports UP")
+    void testHealthReturns200() {
+        var response = client.toBlocking().exchange(HttpRequest.GET("/api/v1/health"), String.class);
+
+        assertEquals(HttpStatus.OK, response.getStatus());
+        assertTrue(response.body().contains("\"status\":\"UP\""));
+        assertTrue(response.body().contains("\"database\":\"NOT_APPLICABLE\""));
+    }
+
     @Nested
     @DisplayName("GIVEN a Victory match")
     class VictoryTests {

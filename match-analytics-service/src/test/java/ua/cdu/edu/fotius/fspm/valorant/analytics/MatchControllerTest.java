@@ -30,6 +30,16 @@ class MatchControllerTest {
     @Inject
     RosterServiceClient rosterServiceClient;
 
+    @Test
+    @DisplayName("WHEN health is requested THEN PostgreSQL health is reported")
+    void testHealthReturns200() {
+        var response = client.toBlocking().exchange(HttpRequest.GET("/api/v1/health"), String.class);
+
+        assertEquals(HttpStatus.OK, response.getStatus());
+        assertTrue(response.body().contains("\"status\":\"UP\""));
+        assertTrue(response.body().contains("\"database\":\"UP\""));
+    }
+
     @MockBean(RankCalculatorClient.class)
     RankCalculatorClient mockRankCalculatorClient() {
         return Mockito.mock(RankCalculatorClient.class);

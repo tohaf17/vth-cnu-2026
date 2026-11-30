@@ -81,6 +81,16 @@ class RosterControllerTest {
     class DraftStateTests {
 
         @Test
+        @DisplayName("WHEN health is requested without authentication THEN PostgreSQL health is reported")
+        void testHealthReturns200WithoutAuthentication() {
+            var response = client.toBlocking().exchange(HttpRequest.GET("/api/v1/health"), String.class);
+
+            assertEquals(HttpStatus.OK, response.getStatus());
+            assertTrue(response.body().contains("\"status\":\"UP\""));
+            assertTrue(response.body().contains("\"database\":\"UP\""));
+        }
+
+        @Test
         @DisplayName("WHEN adding a duplicate agent THEN 400 Bad Request is returned")
         void testDuplicateAgentReturns400() throws Exception {
             String token = authToken();
