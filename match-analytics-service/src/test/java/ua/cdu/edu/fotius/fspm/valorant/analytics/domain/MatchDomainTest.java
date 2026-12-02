@@ -15,6 +15,18 @@ class MatchDomainTest {
     }
 
     @Test
+    void rejectsNegativeMatchStatistics() {
+        assertThrows(IllegalArgumentException.class,
+            () -> new MatchStats(true, 5, -1, 5, 2, 200, false));
+    }
+
+    @Test
+    void rejectsDeathsAboveRegulationLimit() {
+        assertThrows(IllegalArgumentException.class,
+            () -> new MatchStats(true, 5, 10, 25, 2, 200, false));
+    }
+
+    @Test
     void createsWinMatchWithDomainResult() {
         Match match = Match.create("r-101", "p-001", "Ascent",
             new MatchStats(true, 5, 22, 12, 5, 310, false), 25, "PROMOTED");

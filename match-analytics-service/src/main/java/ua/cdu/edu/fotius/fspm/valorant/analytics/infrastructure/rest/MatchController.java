@@ -17,7 +17,7 @@ import jakarta.inject.Inject;
 import ua.cdu.edu.fotius.fspm.valorant.analytics.application.MatchApplicationService;
 import ua.cdu.edu.fotius.fspm.valorant.analytics.domain.model.MatchHistoryItem;
 import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.rest.dto.MatchHistoryItemDto;
-import ua.cdu.edu.fspm.valorant.analytics.infrastructure.rest.dto.MatchSubmissionRequest;
+import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.rest.dto.MatchSubmissionRequest;
 import ua.cdu.edu.fotius.fspm.valorant.analytics.infrastructure.rest.dto.MatchSubmissionResponse;
 
 @Controller("/api/v1/matches")
